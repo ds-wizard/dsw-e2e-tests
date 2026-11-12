@@ -30,11 +30,9 @@ export function restoreLoginScreenSettings(originalSettings) {
   })
 }
 
-// Two markdown editors on the page, so the mode switch is scoped to the field's own.
-function typeMarkdown(path, value) {
-  cy.get(`ui-markdown-editor[input-id="form-${path}"]`).within(() => {
-    cy.getCy('markdown-editor_mode-markdown').click()
-  })
+// The infos are CodeMirror editors - the field id is on its contenteditable, so it
+// has text, not a value.
+function typeCode(path, value) {
   cy.getField(path).clear().type(value, { parseSpecialCharSequences: false })
 }
 
@@ -44,14 +42,14 @@ export function setLoginInfo() {
   const sidebarText = `E2E sidebar login info ${suffix}`
 
   cy.visitApp('/settings/login-screen')
-  typeMarkdown('loginInfo', loginInfoText)
-  typeMarkdown('loginInfoSidebar', sidebarText)
+  typeCode('loginInfo', loginInfoText)
+  typeCode('loginInfoSidebar', sidebarText)
   cy.getPageFormTestId('form-submit').click()
   cy.getCy('form-unsaved').should('have.attr', 'hidden')
 
   cy.reload()
-  cy.getField('loginInfo').should('have.value', loginInfoText)
-  cy.getField('loginInfoSidebar').should('have.value', sidebarText)
+  cy.getField('loginInfo').should('have.text', loginInfoText)
+  cy.getField('loginInfoSidebar').should('have.text', sidebarText)
 
   captureLoginScreenSettings().then((settings) => {
     expect(settings.value.loginInfo).to.equal(loginInfoText)
