@@ -31,7 +31,7 @@ describe('KM Editor / browse', () => {
     searchKmEditorListing(editors)
   })
 
-  it.only('sorts knowledge model editors by every option, in both directions', () => {
+  it('sorts knowledge model editors by every option, in both directions', () => {
     sortKmEditorListing(editors)
   })
 })
